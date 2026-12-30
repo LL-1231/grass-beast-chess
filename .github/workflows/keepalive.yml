@@ -1,8 +1,9 @@
-name: Ping Render service
+name: Keep Render service awake
 
 on:
-  # 仓库已设为私有：GitHub Actions 免费额度为 2000 分钟/月，且每个任务按整分钟计费，
-  # 定时每 5 分钟保活会超出免费额度，因此这里只保留手动触发。
+  schedule:
+    # Render 免费实例 15 分钟无访问会休眠，每 5 分钟访问一次保活
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:
