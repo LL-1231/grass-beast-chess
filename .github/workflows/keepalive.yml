@@ -1,0 +1,14 @@
+name: Keep Render service awake
+
+on:
+  schedule:
+    # Render 免费实例 15 分钟无访问会休眠，每 5 分钟访问一次保活
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping grass-beast-chess
+        run: curl -fsSL -o /dev/null --max-time 60 https://grass-beast-chess.onrender.com/
