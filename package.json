@@ -1,0 +1,16 @@
+{
+  "name": "grass-beast-chess",
+  "version": "1.0.0",
+  "private": true,
+  "description": "草丛斗兽棋：桃源暗棋风 4×4 翻翻棋，支持 WebSocket 在线对战与同屏对战",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/engine.test.js tests/server.test.js"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}

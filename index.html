@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6ead4">
+  <meta name="description" content="草丛斗兽棋：桃源水墨风的 4×4 翻翻暗棋。支持创建房间远程联机对战与同屏双人对战，大吃小、鼠克象、同级对拼同归于尽。">
+  <title>草丛斗兽棋 · 桃源暗棋在线对战</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23f8eed8'/%3E%3Ccircle cx='32' cy='34' r='22' fill='%23d96a48'/%3E%3Ctext x='32' y='43' font-size='27' text-anchor='middle' fill='%23fff6e4' font-family='serif'%3E兽%3C/text%3E%3Ccircle cx='47' cy='15' r='7' fill='%2378bb55'/%3E%3Ccircle cx='18' cy='16' r='5' fill='%23f5b7b0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-view="lobby">
+  <!-- 桃源水彩背景 -->
+  <div class="bg-decor" aria-hidden="true">
+    <svg class="bg-scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fdf6e8"/>
+          <stop offset="0.5" stop-color="#f9eedb"/>
+          <stop offset="1" stop-color="#f0e1c9"/>
+        </linearGradient>
+        <radialGradient id="sunG" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#fff4d3" stop-opacity="0.95"/>
+          <stop offset="0.55" stop-color="#ffe8bb" stop-opacity="0.45"/>
+          <stop offset="1" stop-color="#ffe8bb" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="hillFarG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c3ded2"/>
+          <stop offset="1" stop-color="#9ac7b9"/>
+        </linearGradient>
+        <linearGradient id="hillMidG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#add4b6"/>
+          <stop offset="1" stop-color="#7fb79d"/>
+        </linearGradient>
+        <linearGradient id="hillNearG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#cbe0b6"/>
+          <stop offset="1" stop-color="#a5c98f"/>
+        </linearGradient>
+        <linearGradient id="meadowG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#dde8bc"/>
+          <stop offset="1" stop-color="#b6d095"/>
+        </linearGradient>
+        <linearGradient id="waterG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#d9ede3"/>
+          <stop offset="1" stop-color="#b6dbd3"/>
+        </linearGradient>
+        <filter id="softBlur" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="6"/>
+        </filter>
+        <filter id="softBlurBig" x="-15%" y="-15%" width="130%" height="130%">
+          <feGaussianBlur stdDeviation="16"/>
+        </filter>
+        <g id="peach-blossom">
+          <g fill="#f6bcb5">
+            <ellipse cx="0" cy="-9.5" rx="7.4" ry="10.4"/>
+            <ellipse cx="0" cy="-9.5" rx="7.4" ry="10.4" transform="rotate(72)"/>
+            <ellipse cx="0" cy="-9.5" rx="7.4" ry="10.4" transform="rotate(144)"/>
+            <ellipse cx="0" cy="-9.5" rx="7.4" ry="10.4" transform="rotate(216)"/>
+            <ellipse cx="0" cy="-9.5" rx="7.4" ry="10.4" transform="rotate(288)"/>
+          </g>
+          <g fill="#fbd9cf" opacity="0.8">
+            <ellipse cx="0" cy="-10" rx="3.8" ry="6"/>
+            <ellipse cx="0" cy="-10" rx="3.8" ry="6" transform="rotate(72)"/>
+            <ellipse cx="0" cy="-10" rx="3.8" ry="6" transform="rotate(144)"/>
+            <ellipse cx="0" cy="-10" rx="3.8" ry="6" transform="rotate(216)"/>
+            <ellipse cx="0" cy="-10" rx="3.8" ry="6" transform="rotate(288)"/>
+          </g>
+          <circle r="4.3" fill="#f5d17d"/>
+          <circle cx="1.2" cy="-1.1" r="1.2" fill="#dc8a70"/>
+          <circle cx="-1.5" cy="1.1" r="1.2" fill="#dc8a70"/>
+          <circle cx="1.5" cy="1.4" r="1.1" fill="#dc8a70"/>
+        </g>
+        <g id="peach-leaf">
+          <path d="M0 0 C10 -12 24 -12 32 -3 C22 8 8 8 0 0 Z" fill="#8dbf7c"/>
+          <path d="M2 0 C11 -3 20 -4 28 -3" fill="none" stroke="#6fa563" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+        </g>
+      </defs>
+
+      <rect width="1440" height="900" fill="url(#skyG)"/>
+      <circle cx="1090" cy="170" r="320" fill="url(#sunG)"/>
+
+      <!-- 云 -->
+      <g fill="#fffaf0" opacity="0.55" filter="url(#softBlurBig)">
+        <ellipse cx="210" cy="150" rx="150" ry="26"/>
+        <ellipse cx="390" cy="176" rx="100" ry="20"/>
+        <ellipse cx="900" cy="118" rx="140" ry="22"/>
+        <ellipse cx="1250" cy="208" rx="160" ry="26"/>
+      </g>
+
+      <!-- 远山 -->
+      <g filter="url(#softBlur)">
+        <path d="M-60 470 C80 388 180 400 292 350 C392 305 470 340 562 320 C682 292 762 340 872 320 C992 298 1082 350 1192 322 C1312 292 1392 340 1500 318 L1500 920 L-60 920 Z" fill="url(#hillFarG)" opacity="0.82"/>
+      </g>
+      <!-- 中景山峦 -->
+      <path d="M-60 525 C80 470 180 500 300 470 C430 437 520 482 640 492 C760 502 880 455 1010 470 C1140 485 1290 440 1500 482 L1500 920 L-60 920 Z" fill="url(#hillMidG)" opacity="0.86"/>
+      <!-- 近景坡地 -->
+      <path d="M-60 594 C120 542 240 566 380 582 C520 598 620 545 760 556 C900 567 1030 612 1180 592 C1300 576 1390 552 1500 562 L1500 920 L-60 920 Z" fill="url(#hillNearG)" opacity="0.9"/>
+
+      <!-- 溪流 -->
+      <path d="M842 556 C762 602 692 642 622 672 C522 714 412 750 252 920 L580 920 C700 772 806 712 936 662 C1026 626 1084 592 1134 560 C1034 578 922 570 842 556 Z" fill="url(#waterG)" opacity="0.82"/>
+      <g fill="none" stroke="#fffdf5" stroke-width="2.2" stroke-linecap="round" opacity="0.55">
+        <path d="M812 594c26-8 48-8 72-2"/>
+        <path d="M742 632c22-8 44-9 68-4"/>
+        <path d="M654 679c20-7 42-8 64-3"/>
+        <path d="M560 738c22-8 44-9 68-4"/>
+        <path d="M456 808c20-7 40-8 60-4"/>
+      </g>
+
+      <!-- 草甸 -->
+      <path d="M-60 694 C120 650 270 680 420 700 C560 718 640 690 760 700 C930 714 1080 680 1220 690 C1330 698 1410 670 1500 660 L1500 960 L-60 960 Z" fill="url(#meadowG)" opacity="0.94"/>
+
+      <!-- 远处小亭 -->
+      <g transform="translate(1210 512)" opacity="0.5">
+        <rect x="-24" y="0" width="48" height="30" rx="4" fill="#ead4ad"/>
+        <path d="M-46 4 L0 -30 L46 4 L34 0 L0 -17 L-34 0 Z" fill="#8f7155"/>
+        <rect x="-7" y="13" width="14" height="17" rx="2" fill="#8a6547"/>
+        <circle cx="-46" cy="-2" r="4" fill="#8f7155"/>
+        <circle cx="46" cy="-2" r="4" fill="#8f7155"/>
+      </g>
+      <g opacity="0.55" fill="#7fae86">
+        <circle cx="130" cy="560" r="22"/><circle cx="160" cy="572" r="16"/><circle cx="100" cy="576" r="14"/>
+        <rect x="126" y="580" width="7" height="26" rx="3" fill="#8a6a4d"/>
+        <circle cx="1320" cy="470" r="26"/><circle cx="1358" cy="490" r="18"/>
+        <rect x="1318" y="494" width="8" height="30" rx="3" fill="#8a6a4d"/>
+      </g>
+
+      <!-- 桃枝 -->
+      <g fill="none" stroke="#8a6149" stroke-linecap="round">
+        <path d="M-30 118 C70 158 140 188 220 196 C282 202 332 230 382 264" stroke-width="10" opacity="0.8"/>
+        <path d="M118 174 C150 220 162 250 200 288" stroke-width="5" opacity="0.75"/>
+        <path d="M232 198 C262 170 302 150 342 140" stroke-width="4" opacity="0.7"/>
+        <path d="M-30 512 C60 500 130 470 200 440 C242 422 280 392 322 370" stroke-width="8" opacity="0.76"/>
+        <path d="M150 470 C172 502 202 520 250 532" stroke-width="4" opacity="0.7"/>
+        <path d="M1480 108 C1380 150 1320 200 1240 220 C1200 230 1160 228 1120 256" stroke-width="10" opacity="0.8"/>
+        <path d="M1352 172 C1322 214 1310 250 1270 282" stroke-width="5" opacity="0.72"/>
+        <path d="M1470 602 C1390 580 1320 546 1260 500 C1230 478 1210 450 1190 430" stroke-width="8" opacity="0.74"/>
+      </g>
+
+      <!-- 花色晕染 -->
+      <g filter="url(#softBlurBig)" opacity="0.45">
+        <ellipse cx="100" cy="150" rx="150" ry="90" fill="#f8c9c2"/>
+        <ellipse cx="280" cy="232" rx="110" ry="70" fill="#f7c1b8"/>
+        <ellipse cx="40" cy="452" rx="120" ry="80" fill="#f7c4be"/>
+        <ellipse cx="1340" cy="178" rx="150" ry="90" fill="#f8c9c2"/>
+        <ellipse cx="1170" cy="240" rx="92" ry="60" fill="#f7c1b8"/>
+        <ellipse cx="1320" cy="540" rx="110" ry="70" fill="#f5bdb6"/>
+      </g>
+
+      <!-- 桃花（左） -->
+      <g opacity="0.92">
+        <use href="#peach-blossom" transform="translate(36 96) scale(1.2)"/>
+        <use href="#peach-blossom" transform="translate(92 132) scale(0.95) rotate(18)"/>
+        <use href="#peach-blossom" transform="translate(150 164) scale(1.1) rotate(40)"/>
+        <use href="#peach-blossom" transform="translate(206 190) scale(0.82) rotate(-12)"/>
+        <use href="#peach-blossom" transform="translate(260 214) scale(1.05) rotate(24)"/>
+        <use href="#peach-blossom" transform="translate(320 232) scale(0.8) rotate(60)"/>
+        <use href="#peach-blossom" transform="translate(386 268) scale(0.65) rotate(10)"/>
+        <use href="#peach-blossom" transform="translate(132 234) scale(0.72) rotate(30)"/>
+        <use href="#peach-blossom" transform="translate(196 280) scale(0.92) rotate(-20)"/>
+        <use href="#peach-blossom" transform="translate(244 300) scale(0.62) rotate(50)"/>
+        <use href="#peach-blossom" transform="translate(-4 438) scale(1.15) rotate(14)"/>
+        <use href="#peach-blossom" transform="translate(58 470) scale(0.9) rotate(-24)"/>
+        <use href="#peach-blossom" transform="translate(114 488) scale(1.05) rotate(36)"/>
+        <use href="#peach-blossom" transform="translate(174 470) scale(0.78) rotate(8)"/>
+        <use href="#peach-blossom" transform="translate(228 522) scale(0.86) rotate(40)"/>
+        <use href="#peach-blossom" transform="translate(292 404) scale(0.72) rotate(-14)"/>
+        <use href="#peach-leaf" transform="translate(74 148) rotate(-24) scale(0.8)"/>
+        <use href="#peach-leaf" transform="translate(170 190) rotate(140) scale(0.72)"/>
+        <use href="#peach-leaf" transform="translate(118 480) rotate(28) scale(0.78)"/>
+        <use href="#peach-leaf" transform="translate(250 540) rotate(-160) scale(0.65)"/>
+        <g fill="#f4b1ab">
+          <circle cx="292" cy="196" r="6"/><circle cx="346" cy="226" r="5"/><circle cx="66" cy="230" r="5"/>
+          <circle cx="282" cy="386" r="5"/><circle cx="344" cy="380" r="4.5"/><circle cx="196" cy="418" r="5"/>
+        </g>
+      </g>
+
+      <!-- 桃花（右） -->
+      <g opacity="0.92">
+        <use href="#peach-blossom" transform="translate(1408 92) scale(1.2) rotate(-12)"/>
+        <use href="#peach-blossom" transform="translate(1350 138) scale(0.95) rotate(22)"/>
+        <use href="#peach-blossom" transform="translate(1292 170) scale(1.08) rotate(-30)"/>
+        <use href="#peach-blossom" transform="translate(1236 212) scale(0.84) rotate(16)"/>
+        <use href="#peach-blossom" transform="translate(1174 232) scale(1) rotate(46)"/>
+        <use href="#peach-blossom" transform="translate(1122 256) scale(0.68) rotate(4)"/>
+        <use href="#peach-blossom" transform="translate(1316 252) scale(0.78) rotate(-22)"/>
+        <use href="#peach-blossom" transform="translate(1262 284) scale(0.9) rotate(34)"/>
+        <use href="#peach-blossom" transform="translate(1432 590) scale(1.08) rotate(20)"/>
+        <use href="#peach-blossom" transform="translate(1382 566) scale(0.86) rotate(-16)"/>
+        <use href="#peach-blossom" transform="translate(1322 542) scale(0.96) rotate(38)"/>
+        <use href="#peach-blossom" transform="translate(1262 506) scale(0.78) rotate(-8)"/>
+        <use href="#peach-blossom" transform="translate(1206 452) scale(0.66) rotate(42)"/>
+        <use href="#peach-leaf" transform="translate(1368 108) rotate(160) scale(0.8)"/>
+        <use href="#peach-leaf" transform="translate(1262 180) rotate(20) scale(0.72)"/>
+        <use href="#peach-leaf" transform="translate(1352 560) rotate(-158) scale(0.76)"/>
+        <g fill="#f4b1ab">
+          <circle cx="1456" cy="212" r="6"/><circle cx="1190" cy="198" r="5"/><circle cx="1416" cy="498" r="5"/><circle cx="1230" cy="468" r="4.5"/>
+        </g>
+      </g>
+
+      <!-- 草叶前景 -->
+      <g fill="#8fb57a" opacity="0.6">
+        <path d="M-20 920 C30 830 70 800 120 790 C90 830 80 870 86 920 Z"/>
+        <path d="M60 920 C84 850 118 820 162 812 C136 848 126 880 128 920 Z"/>
+        <path d="M-10 920 C10 870 30 848 62 838 C44 872 40 896 44 920 Z"/>
+        <path d="M1460 920 C1420 840 1380 808 1332 798 C1360 838 1370 876 1364 920 Z"/>
+        <path d="M1380 920 C1356 856 1324 828 1284 818 C1308 852 1318 884 1316 920 Z"/>
+      </g>
+      <g fill="#fff9ea" opacity="0.7">
+        <circle cx="186" cy="836" r="3"/><circle cx="232" cy="870" r="2.4"/><circle cx="322" cy="842" r="2.6"/>
+        <circle cx="1188" cy="838" r="2.8"/><circle cx="1252" cy="858" r="2.4"/><circle cx="1110" cy="800" r="2.2"/>
+      </g>
+      <g fill="none" stroke="#8f8672" stroke-width="2" stroke-linecap="round" opacity="0.3">
+        <path d="M700 118 q9 -8 18 0 q9 -8 18 0"/>
+        <path d="M752 142 q7 -6 14 0 q7 -6 14 0"/>
+      </g>
+    </svg>
+    <span class="petal petal-1"></span>
+    <span class="petal petal-2"></span>
+    <span class="petal petal-3"></span>
+    <span class="petal petal-4"></span>
+    <span class="petal petal-5"></span>
+    <span class="petal petal-6"></span>
+  </div>
+
+  <!-- SVG 素材与图标 -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <!-- 草丛：每个草丛格使用同一图案，只按格子位置做轻微姿态变化，避免泄露棋子信息 -->
+    <symbol id="bush-clump" viewBox="0 0 120 112">
+      <ellipse cx="60" cy="100" rx="43" ry="7" fill="#7c5e3a" opacity="0.28"/>
+      <g fill="#356a31">
+        <circle cx="34" cy="61" r="26"/>
+        <circle cx="60" cy="44" r="31"/>
+        <circle cx="87" cy="59" r="27"/>
+        <circle cx="47" cy="79" r="23"/>
+        <circle cx="76" cy="80" r="23"/>
+        <circle cx="60" cy="70" r="25"/>
+      </g>
+      <g fill="#4d9641">
+        <circle cx="36" cy="63" r="22"/>
+        <circle cx="60" cy="47" r="27"/>
+        <circle cx="85" cy="61" r="23"/>
+        <circle cx="48" cy="79" r="19"/>
+        <circle cx="74" cy="80" r="19"/>
+      </g>
+      <g fill="#68b44d">
+        <circle cx="42" cy="50" r="13"/>
+        <circle cx="64" cy="37" r="18"/>
+        <circle cx="84" cy="52" r="12"/>
+        <circle cx="50" cy="75" r="11"/>
+        <circle cx="72" cy="74" r="12"/>
+      </g>
+      <g fill="#83ca5f" opacity="0.88">
+        <circle cx="58" cy="36" r="9"/>
+        <circle cx="38" cy="53" r="7"/>
+        <circle cx="84" cy="55" r="6"/>
+        <circle cx="66" cy="73" r="6"/>
+      </g>
+      <g fill="none" stroke="#2f6531" stroke-width="2.2" stroke-linecap="round" opacity="0.7">
+        <path d="M43 55c5-5 11-6 17-4"/>
+        <path d="M63 45c6-2 12 0 16 5"/>
+        <path d="M44 79c6 2 12 2 18 0"/>
+        <path d="M70 82c5-1 9-4 11-8"/>
+        <path d="M37 69c-4 2-6 5-6 9"/>
+        <path d="M88 71c4 2 6 5 6 9"/>
+      </g>
+      <!-- 小黄花 1 -->
+      <g transform="translate(32 45)">
+        <circle cx="0" cy="-3.4" r="2.9" fill="#ffe37c"/><circle cx="3.2" cy="-1" r="2.9" fill="#ffe37c"/><circle cx="2" cy="2.8" r="2.9" fill="#ffe37c"/><circle cx="-2" cy="2.8" r="2.9" fill="#ffe37c"/><circle cx="-3.2" cy="-1" r="2.9" fill="#ffe37c"/><circle r="2" fill="#e99a2f"/>
+      </g>
+      <!-- 小黄花 2 -->
+      <g transform="translate(74 36)">
+        <circle cx="0" cy="-3.8" r="3.2" fill="#fff0a0"/><circle cx="3.6" cy="-1.2" r="3.2" fill="#fff0a0"/><circle cx="2.2" cy="3.1" r="3.2" fill="#fff0a0"/><circle cx="-2.2" cy="3.1" r="3.2" fill="#fff0a0"/><circle cx="-3.6" cy="-1.2" r="3.2" fill="#fff0a0"/><circle r="2.2" fill="#e99a2f"/>
+      </g>
+      <!-- 小黄花 3 -->
+      <g transform="translate(93 64) scale(0.86)">
+        <circle cx="0" cy="-3.4" r="2.9" fill="#ffe37c"/><circle cx="3.2" cy="-1" r="2.9" fill="#ffe37c"/><circle cx="2" cy="2.8" r="2.9" fill="#ffe37c"/><circle cx="-2" cy="2.8" r="2.9" fill="#ffe37c"/><circle cx="-3.2" cy="-1" r="2.9" fill="#ffe37c"/><circle r="2" fill="#e99a2f"/>
+      </g>
+      <!-- 小黄花 4 -->
+      <g transform="translate(52 68) scale(0.74)">
+        <circle cx="0" cy="-3.4" r="2.9" fill="#fff0a0"/><circle cx="3.2" cy="-1" r="2.9" fill="#fff0a0"/><circle cx="2" cy="2.8" r="2.9" fill="#fff0a0"/><circle cx="-2" cy="2.8" r="2.9" fill="#fff0a0"/><circle cx="-3.2" cy="-1" r="2.9" fill="#fff0a0"/><circle r="2" fill="#e99a2f"/>
+      </g>
+      <g fill="#d9f1a8" opacity="0.85">
+        <circle cx="29" cy="58" r="1.7"/><circle cx="82" cy="42" r="1.6"/><circle cx="59" cy="61" r="1.5"/><circle cx="70" cy="90" r="1.4"/>
+      </g>
+    </symbol>
+
+    <!-- 空格爪印 -->
+    <symbol id="paw-print" viewBox="0 0 64 64">
+      <path fill="currentColor" d="M32 33c-7.6 0-15.6 5.2-15.6 12.4 0 4.8 3.9 7.2 8.2 6 3.2-.8 4.5-1.8 7.4-1.8s4.2 1 7.4 1.8c4.3 1.2 8.2-1.2 8.2-6C47.6 38.2 39.6 33 32 33Z"/>
+      <ellipse cx="13.6" cy="28.4" rx="6" ry="8.2" transform="rotate(-24 13.6 28.4)"/>
+      <ellipse cx="24.8" cy="16.4" rx="5.4" ry="7.4" transform="rotate(-8 24.8 16.4)"/>
+      <ellipse cx="39.2" cy="16.4" rx="5.4" ry="7.4" transform="rotate(8 39.2 16.4)"/>
+      <ellipse cx="50.4" cy="28.4" rx="6" ry="8.2" transform="rotate(24 50.4 28.4)"/>
+    </symbol>
+
+    <!-- 手绘感小兽棋子：坐在彩色圆底座上，风格参考桃源翻翻棋 -->
+    <symbol id="animal-elephant" viewBox="0 0 100 100">
+      <g stroke="#4a3328" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M34 34 C18 28 6 40 7 54 C8 68 20 76 34 68 Z" fill="#9390ad"/>
+        <path d="M66 34 C82 28 94 40 93 54 C92 68 80 76 66 68 Z" fill="#9390ad"/>
+        <path d="M31 40 C21 37 13 44 13 53 C13 61 20 66 30 62 Z" fill="#c9b9cc" stroke="none"/>
+        <path d="M69 40 C79 37 87 44 87 53 C87 61 80 66 70 62 Z" fill="#c9b9cc" stroke="none"/>
+        <path d="M50 22 C71 22 84 38 84 58 C84 79 70 95 50 95 C30 95 16 79 16 58 C16 38 29 22 50 22 Z" fill="#b0adc5"/>
+        <ellipse cx="50" cy="82" rx="20" ry="13" fill="#c5c2d8" stroke="none"/>
+        <path d="M50 54 C51 67 51 78 46 86 C42 92 33 91 32 84 C31 79 35 76 39 78" fill="none" stroke="#4a3328" stroke-width="13"/>
+        <path d="M50 54 C51 67 51 78 46 86 C42 92 33 91 32 84 C31 79 35 76 39 78" fill="none" stroke="#b8b5cc" stroke-width="7"/>
+        <path d="M33 67 C29 70 29 75 32 78" fill="none" stroke="#fff4df" stroke-width="3.2"/>
+        <path d="M67 67 C71 70 71 75 68 78" fill="none" stroke="#fff4df" stroke-width="3.2"/>
+        <circle cx="37" cy="46" r="2.6" fill="#3a2820" stroke="none"/>
+        <circle cx="63" cy="46" r="2.6" fill="#3a2820" stroke="none"/>
+        <circle cx="36" cy="45" r="0.9" fill="#fff" stroke="none"/>
+        <circle cx="62" cy="45" r="0.9" fill="#fff" stroke="none"/>
+        <ellipse cx="28" cy="57" rx="6" ry="3.5" fill="#f4a9a8" opacity=".7" stroke="none"/>
+        <ellipse cx="72" cy="57" rx="6" ry="3.5" fill="#f4a9a8" opacity=".7" stroke="none"/>
+        <ellipse cx="35" cy="92" rx="11" ry="6.5" fill="#a5a2bb"/>
+        <ellipse cx="65" cy="92" rx="11" ry="6.5" fill="#a5a2bb"/>
+        <path d="M48 23 C48 17 52 16 53 21" fill="none" stroke-width="2.6"/>
+      </g>
+    </symbol>
+    <symbol id="animal-lion" viewBox="0 0 100 100">
+      <g stroke="#4a3328" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <g fill="#4a3328" stroke="none">
+          <circle cx="50" cy="52" r="38"/><circle cx="25" cy="34" r="17"/><circle cx="75" cy="34" r="17"/>
+          <circle cx="20" cy="64" r="16"/><circle cx="80" cy="64" r="16"/><circle cx="35" cy="82" r="16"/>
+          <circle cx="65" cy="82" r="16"/><circle cx="50" cy="88" r="15"/>
+        </g>
+        <g fill="#996240" stroke="none">
+          <circle cx="50" cy="52" r="35"/><circle cx="25" cy="34" r="14"/><circle cx="75" cy="34" r="14"/>
+          <circle cx="20" cy="64" r="13"/><circle cx="80" cy="64" r="13"/><circle cx="35" cy="82" r="13"/>
+          <circle cx="65" cy="82" r="13"/><circle cx="50" cy="88" r="12"/>
+        </g>
+        <path d="M23 47 C18 50 17 56 20 60 M77 47 C82 50 83 56 80 60 M34 75 C32 79 33 83 36 85 M66 75 C68 79 67 83 64 85" fill="none" stroke="#75472f" stroke-width="2.4" opacity=".7"/>
+        <circle cx="31" cy="28" r="9" fill="#efb978"/>
+        <circle cx="69" cy="28" r="9" fill="#efb978"/>
+        <circle cx="31" cy="28" r="4.5" fill="#f7c8a3" stroke="none"/>
+        <circle cx="69" cy="28" r="4.5" fill="#f7c8a3" stroke="none"/>
+        <path d="M50 28 C66 28 76 41 76 55 C76 72 64 82 50 82 C36 82 24 72 24 55 C24 41 34 28 50 28 Z" fill="#efba79"/>
+        <ellipse cx="50" cy="63" rx="15" ry="11" fill="#fbe8c7"/>
+        <path d="M50 56 C52.5 56 54 58 53 60 C52 62 48 62 47 60 C46 58 47.5 56 50 56 Z" fill="#4a3328"/>
+        <path d="M50 62 L50 65 M50 65 C47 69 43 68 42 66 M50 65 C53 69 57 68 58 66" fill="none" stroke-width="2.6"/>
+        <circle cx="39" cy="48" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="61" cy="48" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="38" cy="47" r="0.9" fill="#fff" stroke="none"/>
+        <circle cx="60" cy="47" r="0.9" fill="#fff" stroke="none"/>
+        <ellipse cx="30" cy="58" rx="5.5" ry="3.2" fill="#f19a8e" opacity=".65" stroke="none"/>
+        <ellipse cx="70" cy="58" rx="5.5" ry="3.2" fill="#f19a8e" opacity=".65" stroke="none"/>
+        <ellipse cx="35" cy="93" rx="10" ry="6.3" fill="#efb978"/>
+        <ellipse cx="65" cy="93" rx="10" ry="6.3" fill="#efb978"/>
+      </g>
+    </symbol>
+    <symbol id="animal-tiger" viewBox="0 0 100 100">
+      <g stroke="#4a3328" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="27" cy="29" r="11" fill="#f3a23e"/>
+        <circle cx="73" cy="29" r="11" fill="#f3a23e"/>
+        <circle cx="27" cy="29" r="5.2" fill="#f9d39e" stroke="none"/>
+        <circle cx="73" cy="29" r="5.2" fill="#f9d39e" stroke="none"/>
+        <path d="M50 21 C72 21 85 38 85 58 C85 80 70 95 50 95 C30 95 15 80 15 58 C15 38 28 21 50 21 Z" fill="#f4a943"/>
+        <ellipse cx="50" cy="91" rx="20" ry="10" fill="#fbd28f" stroke="none"/>
+        <g fill="none" stroke="#4a3328" stroke-width="4" stroke-linecap="round">
+          <path d="M50 22 L50 34"/><path d="M40 24 L43 33"/><path d="M60 24 L57 33"/>
+          <path d="M16 50 L29 54"/><path d="M17 62 L30 62"/>
+          <path d="M84 50 L71 54"/><path d="M83 62 L70 62"/>
+        </g>
+        <ellipse cx="50" cy="64" rx="17" ry="12" fill="#fdeed3"/>
+        <ellipse cx="35" cy="59" rx="8" ry="6" fill="#fdeed3" stroke="none"/>
+        <ellipse cx="65" cy="59" rx="8" ry="6" fill="#fdeed3" stroke="none"/>
+        <path d="M50 55 C52.5 55 54 57 53 59 C52 61 48 61 47 59 C46 57 47.5 55 50 55 Z" fill="#4a3328"/>
+        <path d="M50 60 L50 63 M50 63 C47 67 43 66 42 64 M50 63 C53 67 57 66 58 64" fill="none" stroke-width="2.6"/>
+        <circle cx="39" cy="47" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="61" cy="47" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="38" cy="46" r="0.9" fill="#fff" stroke="none"/>
+        <circle cx="60" cy="46" r="0.9" fill="#fff" stroke="none"/>
+        <ellipse cx="26" cy="57" rx="5.5" ry="3.2" fill="#f08d84" opacity=".6" stroke="none"/>
+        <ellipse cx="74" cy="57" rx="5.5" ry="3.2" fill="#f08d84" opacity=".6" stroke="none"/>
+        <ellipse cx="34" cy="93" rx="10" ry="6.3" fill="#f4a943"/>
+        <ellipse cx="66" cy="93" rx="10" ry="6.3" fill="#f4a943"/>
+      </g>
+    </symbol>
+    <symbol id="animal-leopard" viewBox="0 0 100 100">
+      <g stroke="#4a3328" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="29" cy="28" r="10" fill="#e9b74b"/>
+        <circle cx="71" cy="28" r="10" fill="#e9b74b"/>
+        <circle cx="29" cy="28" r="4.8" fill="#f7dca4" stroke="none"/>
+        <circle cx="71" cy="28" r="4.8" fill="#f7dca4" stroke="none"/>
+        <path d="M50 22 C72 22 85 38 85 58 C85 80 70 95 50 95 C30 95 15 80 15 58 C15 38 28 22 50 22 Z" fill="#eec158"/>
+        <ellipse cx="50" cy="91" rx="20" ry="10" fill="#fae2a8" stroke="none"/>
+        <g fill="#6b482d" stroke="none">
+          <ellipse cx="42" cy="29" rx="3.2" ry="2.2"/><ellipse cx="58" cy="29" rx="3.2" ry="2.2"/>
+          <ellipse cx="50" cy="36" rx="2.6" ry="2"/>
+          <ellipse cx="23" cy="46" rx="3.4" ry="2.4" transform="rotate(-24 23 46)"/>
+          <ellipse cx="20" cy="58" rx="3" ry="2.2" transform="rotate(-10 20 58)"/>
+          <ellipse cx="27" cy="68" rx="2.8" ry="2" transform="rotate(18 27 68)"/>
+          <ellipse cx="77" cy="46" rx="3.4" ry="2.4" transform="rotate(24 77 46)"/>
+          <ellipse cx="80" cy="58" rx="3" ry="2.2" transform="rotate(10 80 58)"/>
+          <ellipse cx="73" cy="68" rx="2.8" ry="2" transform="rotate(-18 73 68)"/>
+        </g>
+        <ellipse cx="50" cy="64" rx="16" ry="11.5" fill="#fdeed3"/>
+        <path d="M50 55 C52.4 55 53.9 57 52.9 59 C51.9 60.9 48.1 60.9 47.1 59 C46.1 57 47.6 55 50 55 Z" fill="#4a3328"/>
+        <path d="M50 60 L50 63 M50 63 C47.3 67 43.6 66 42.6 64 M50 63 C52.7 67 56.4 66 57.4 64" fill="none" stroke-width="2.6"/>
+        <circle cx="39" cy="48" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="61" cy="48" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="38" cy="47" r="0.9" fill="#fff" stroke="none"/>
+        <circle cx="60" cy="47" r="0.9" fill="#fff" stroke="none"/>
+        <ellipse cx="29" cy="59" rx="5" ry="3" fill="#f19a8e" opacity=".5" stroke="none"/>
+        <ellipse cx="71" cy="59" rx="5" ry="3" fill="#f19a8e" opacity=".5" stroke="none"/>
+        <ellipse cx="35" cy="93" rx="10" ry="6.3" fill="#eec158"/>
+        <ellipse cx="65" cy="93" rx="10" ry="6.3" fill="#eec158"/>
+      </g>
+    </symbol>
+    <symbol id="animal-wolf" viewBox="0 0 100 100">
+      <g stroke="#4a3328" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M26 38 L16 12 L44 26 Z" fill="#8ea3b8"/>
+        <path d="M74 38 L84 12 L56 26 Z" fill="#8ea3b8"/>
+        <path d="M27 32 L22 19 L37 26 Z" fill="#d7b8b8" stroke="none"/>
+        <path d="M73 32 L78 19 L63 26 Z" fill="#d7b8b8" stroke="none"/>
+        <path d="M50 24 C72 24 85 41 85 61 C85 82 70 95 50 95 C30 95 15 82 15 61 C15 41 28 24 50 24 Z" fill="#93a8bd"/>
+        <path d="M17 65 L9 72 L18 74 M83 65 L91 72 L82 74" fill="#93a8bd"/>
+        <ellipse cx="50" cy="84" rx="19" ry="12" fill="#e9eff4" stroke="none"/>
+        <path d="M31 56 C34 48 42 46 50 52 C58 46 66 48 69 56 C74 66 67 78 50 78 C33 78 26 66 31 56 Z" fill="#eef3f6"/>
+        <path d="M50 54 C52.6 54 54.2 56 53 58.2 C52 60 48 60 47 58.2 C45.8 56 47.4 54 50 54 Z" fill="#3a2820"/>
+        <path d="M50 60 L50 63 M50 63 C47 67 43 66 42 64 M50 63 C53 67 57 66 58 64" fill="none" stroke-width="2.5"/>
+        <circle cx="39" cy="48" r="2.6" fill="#3a2820" stroke="none"/>
+        <circle cx="61" cy="48" r="2.6" fill="#3a2820" stroke="none"/>
+        <path d="M33 42 L44 45 M67 42 L56 45" fill="none" stroke-width="2.4"/>
+        <ellipse cx="30" cy="59" rx="5" ry="3" fill="#f3a6a0" opacity=".5" stroke="none"/>
+        <ellipse cx="70" cy="59" rx="5" ry="3" fill="#f3a6a0" opacity=".5" stroke="none"/>
+        <ellipse cx="35" cy="93" rx="10" ry="6.3" fill="#93a8bd"/>
+        <ellipse cx="65" cy="93" rx="10" ry="6.3" fill="#93a8bd"/>
+        <path d="M49 25 L47 31 L52 29" fill="none" stroke-width="2.4"/>
+      </g>
+    </symbol>
+    <symbol id="animal-dog" viewBox="0 0 100 100">
+      <g stroke="#4a3328" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="17" cy="52" rx="11" ry="20" transform="rotate(16 17 52)" fill="#8e5f40"/>
+        <ellipse cx="83" cy="52" rx="11" ry="20" transform="rotate(-16 83 52)" fill="#8e5f40"/>
+        <path d="M50 22 C70 22 83 37 83 57 C83 79 69 95 50 95 C31 95 17 79 17 57 C17 37 30 22 50 22 Z" fill="#b98053"/>
+        <ellipse cx="39" cy="40" rx="5" ry="3.4" fill="#f3ddc0" stroke="none"/>
+        <ellipse cx="61" cy="40" rx="5" ry="3.4" fill="#f3ddc0" stroke="none"/>
+        <ellipse cx="50" cy="64" rx="18" ry="13" fill="#f8e6cb"/>
+        <circle cx="39" cy="48" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="61" cy="48" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="38" cy="47" r="0.9" fill="#fff" stroke="none"/>
+        <circle cx="60" cy="47" r="0.9" fill="#fff" stroke="none"/>
+        <ellipse cx="50" cy="57" rx="4.6" ry="3.4" fill="#3a2820"/>
+        <path d="M50 60 L50 63" stroke-width="2.4" fill="none"/>
+        <path d="M50 63 C47 67 43 67 41 64 M50 63 C53 67 57 67 59 64" fill="none" stroke-width="2.5"/>
+        <path d="M45 66 C45 70 47 73 50 73 C53 73 55 70 55 66 Z" fill="#ef8b8b" stroke-width="2.4"/>
+        <ellipse cx="29" cy="59" rx="5" ry="3" fill="#f19a8e" opacity=".5" stroke="none"/>
+        <ellipse cx="71" cy="59" rx="5" ry="3" fill="#f19a8e" opacity=".5" stroke="none"/>
+        <ellipse cx="36" cy="92" rx="10" ry="6.5" fill="#b98053"/>
+        <ellipse cx="64" cy="92" rx="10" ry="6.5" fill="#b98053"/>
+      </g>
+    </symbol>
+    <symbol id="animal-cat" viewBox="0 0 100 100">
+      <g stroke="#4a3328" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M26 40 L20 13 L46 27 Z" fill="#fbf1de"/>
+        <path d="M74 40 L80 13 L54 27 Z" fill="#f1aa60"/>
+        <path d="M29 34 L26 21 L39 28 Z" fill="#f6b4ad" stroke="none"/>
+        <path d="M71 34 L74 21 L61 28 Z" fill="#f6b4ad" stroke="none"/>
+        <path d="M50 22 C71 22 84 38 84 58 C84 80 69 95 50 95 C31 95 16 80 16 58 C16 38 29 22 50 22 Z" fill="#fbf1de"/>
+        <path d="M56 23 C70 24 80 33 83 47 C75 46 67 42 62 35 C60 30 58 26 56 23 Z" fill="#f1aa60" stroke="none"/>
+        <path d="M72 62 C80 64 84 70 82 77 C78 80 72 80 68 77 C69 71 70 66 72 62 Z" fill="#f1aa60" stroke="none"/>
+        <circle cx="39" cy="49" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="61" cy="49" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="38" cy="48" r="0.9" fill="#fff" stroke="none"/>
+        <circle cx="60" cy="48" r="0.9" fill="#fff" stroke="none"/>
+        <path d="M50 55 C52 55 53.3 56.6 52.4 58.2 C51.4 59.8 48.6 59.8 47.6 58.2 C46.7 56.6 48 55 50 55 Z" fill="#ea8b93" stroke-width="2.2"/>
+        <path d="M50 60 L50 62 M50 62 C47.5 66 44 65.5 43 63.5 M50 62 C52.5 66 56 65.5 57 63.5" fill="none" stroke-width="2.4"/>
+        <path d="M27 57 L13 54 M27 62 L14 64 M73 57 L87 54 M73 62 L86 64" fill="none" stroke-width="1.8" opacity=".8"/>
+        <ellipse cx="31" cy="60" rx="5" ry="3" fill="#f5a3a0" opacity=".55" stroke="none"/>
+        <ellipse cx="69" cy="60" rx="5" ry="3" fill="#f5a3a0" opacity=".55" stroke="none"/>
+        <path d="M82 85 C92 84 95 76 90 70" fill="none" stroke-width="7"/>
+        <path d="M82 85 C92 84 95 76 90 70" fill="none" stroke="#f1aa60" stroke-width="3.4"/>
+        <ellipse cx="35" cy="93" rx="10" ry="6.3" fill="#fbf1de"/>
+        <ellipse cx="65" cy="93" rx="10" ry="6.3" fill="#fbf1de"/>
+      </g>
+    </symbol>
+    <symbol id="animal-rat" viewBox="0 0 100 100">
+      <g stroke="#4a3328" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="27" cy="25" r="17" fill="#ece7ec"/>
+        <circle cx="73" cy="25" r="17" fill="#ece7ec"/>
+        <circle cx="27" cy="26" r="9.5" fill="#f6b9bb" stroke="none"/>
+        <circle cx="73" cy="26" r="9.5" fill="#f6b9bb" stroke="none"/>
+        <path d="M50 27 C70 27 83 43 83 61 C83 82 69 95 50 95 C31 95 17 82 17 61 C17 43 30 27 50 27 Z" fill="#eee9ed"/>
+        <ellipse cx="50" cy="88" rx="22" ry="10" fill="#fbf8f6" stroke="none"/>
+        <circle cx="39" cy="49" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="61" cy="49" r="2.7" fill="#3a2820" stroke="none"/>
+        <circle cx="38" cy="48" r="0.9" fill="#fff" stroke="none"/>
+        <circle cx="60" cy="48" r="0.9" fill="#fff" stroke="none"/>
+        <path d="M50 55 C52.2 55 53.5 56.7 52.5 58.4 C51.4 60 48.6 60 47.5 58.4 C46.5 56.7 47.8 55 50 55 Z" fill="#ef8d96" stroke-width="2.2"/>
+        <rect x="46" y="63" width="8" height="9" rx="2.6" fill="#fffdf8" stroke-width="2.4"/>
+        <path d="M50 63.5 L50 72" fill="none" stroke-width="1.8"/>
+        <path d="M43 62 C45 65 47 64 50 62 M57 62 C55 65 53 64 50 62" fill="none" stroke-width="2.2"/>
+        <path d="M27 58 L13 55 M27 63 L15 66 M73 58 L87 55 M73 63 L85 66" fill="none" stroke-width="1.8" opacity=".8"/>
+        <ellipse cx="31" cy="60" rx="5" ry="3" fill="#f5a8ad" opacity=".6" stroke="none"/>
+        <ellipse cx="69" cy="60" rx="5" ry="3" fill="#f5a8ad" opacity=".6" stroke="none"/>
+        <ellipse cx="35" cy="93" rx="9" ry="6" fill="#eee9ed"/>
+        <ellipse cx="65" cy="93" rx="9" ry="6" fill="#eee9ed"/>
+      </g>
+    </symbol>
+
+    <!-- 界面图标 -->
+    <symbol id="icon-rules" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/>
+        <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/>
+        <path d="M8 7.5h7M8 11h5"/>
+      </g>
+    </symbol>
+    <symbol id="icon-sound-on" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5h3l4.5-3.8v12.6L7 14.5H4z"/>
+        <path d="M15.5 9a4.5 4.5 0 0 1 0 6"/>
+        <path d="M18.2 6.4a8.3 8.3 0 0 1 0 11.2"/>
+      </g>
+    </symbol>
+    <symbol id="icon-sound-off" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9.5h3l4.5-3.8v12.6L7 14.5H4z"/>
+        <path d="m16 9.5 4.5 5M20.5 9.5 16 14.5"/>
+      </g>
+    </symbol>
+    <symbol id="icon-restart" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 12a8 8 0 1 1-2.35-5.65"/>
+        <path d="M20 4v5h-5"/>
+      </g>
+    </symbol>
+    <symbol id="icon-flag" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5.5 21V4"/>
+        <path d="M5.5 5h11l-2.2 3.5 2.2 3.5h-11"/>
+      </g>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+        <path d="m6 6 12 12M18 6 6 18"/>
+      </g>
+    </symbol>
+    <symbol id="icon-trophy" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 4h8v5a4 4 0 0 1-8 0z"/>
+        <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/>
+        <path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/>
+      </g>
+    </symbol>
+    <symbol id="icon-leaf" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21v-8"/>
+        <path d="M12 13C12 8 8.5 5 4 5c0 5 3.5 8 8 8Z"/>
+        <path d="M12 10c0-3.2 2.6-5.6 7-5.6 0 4.1-2.6 6-7 6Z"/>
+      </g>
+    </symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2.5c.7 4.9 2.9 7.3 7.5 8.1v.8c-4.6.8-6.8 3.2-7.5 8.1h-.6c-.7-4.9-2.9-7.3-7.5-8.1v-.8c4.6-.8 6.8-3.2 7.5-8.1zM19 16c.3 2 1.2 3 3 3.4v.4c-1.8.4-2.7 1.4-3 3.4h-.3c-.3-2-1.2-3-3-3.4v-.4c1.8-.4 2.7-1.4 3-3.4z"/>
+    </symbol>
+    <symbol id="icon-globe" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9Z"/>
+      </g>
+    </symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m3 11 9-7 9 7"/>
+        <path d="M5.5 9.5V20h13V9.5"/>
+        <path d="M10 20v-5.5h4V20"/>
+      </g>
+    </symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/>
+        <path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>
+      </g>
+    </symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/>
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>
+      </g>
+    </symbol>
+    <symbol id="icon-exit" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/>
+        <path d="M14.5 8 19 12l-4.5 4M19 12H9.5"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">兽</div>
+        <div class="brand-text">
+          <h1>草丛斗兽棋</h1>
+          <p>桃源暗棋 · 4×4 翻翻乐</p>
+        </div>
+      </div>
+      <nav class="top-actions" aria-label="游戏菜单">
+        <button class="nav-btn" id="switchModeBtn" type="button" hidden aria-label="切换到在线对战" title="切换到在线对战">
+          <svg class="icon" aria-hidden="true"><use href="#icon-globe"></use></svg>
+          <span class="nav-label">在线对战</span>
+        </button>
+        <button class="nav-btn" id="restartBtn" type="button" hidden aria-label="重新开局" title="重新开局">
+          <svg class="icon" aria-hidden="true"><use href="#icon-restart"></use></svg>
+          <span class="nav-label">重开一局</span>
+        </button>
+        <button class="nav-btn" id="leaveRoomBtn" type="button" hidden aria-label="退出房间" title="退出房间">
+          <svg class="icon" aria-hidden="true"><use href="#icon-exit"></use></svg>
+          <span class="nav-label" id="leaveRoomLabel">退出房间</span>
+        </button>
+        <button class="nav-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="关闭音效" title="关闭音效">
+          <svg class="icon" aria-hidden="true"><use id="soundIconUse" href="#icon-sound-on"></use></svg>
+          <span class="nav-label">音效</span>
+        </button>
+        <button class="nav-btn" id="rulesBtn" type="button" aria-label="查看玩法规则" title="玩法规则">
+          <svg class="icon" aria-hidden="true"><use href="#icon-rules"></use></svg>
+          <span class="nav-label">规则</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- 大厅 -->
+    <main class="lobby" id="lobbyView">
+      <section class="lobby-hero">
+        <span class="eyebrow-pill">桃源对弈 · 翻翻棋</span>
+        <h2>草丛深处，与友对弈</h2>
+        <p>经典斗兽棋相克，遇上 4×4 翻翻暗棋。创建房间邀好友远程联机，或与身边人同屏对战。</p>
+      </section>
+
+      <div class="lobby-grid">
+        <section class="lobby-card online-card" aria-labelledby="onlineTitle">
+          <div class="lobby-card-top">
+            <span class="lobby-icon"><svg class="icon" aria-hidden="true"><use href="#icon-globe"></use></svg></span>
+            <div class="lobby-card-title">
+              <h3 id="onlineTitle">在线对战</h3>
+              <span class="lobby-tag">远程联机</span>
+            </div>
+          </div>
+          <p class="lobby-desc">创建房间，把 4 位房间码或邀请链接发给好友。双方都只能看到已翻开的棋子，每一步由服务器统一判定。</p>
+          <div class="lobby-online-actions">
+            <button class="btn btn-primary btn-lg" id="createRoomBtn" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg>
+              <span>创建房间</span>
+            </button>
+            <div class="join-box">
+              <input class="code-input" id="roomCodeInput" type="text" maxlength="4" placeholder="房间码" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="输入 4 位房间码">
+              <button class="btn btn-jade btn-lg" id="joinRoomBtn" type="button">加入房间</button>
+            </div>
+          </div>
+          <p class="lobby-error" id="lobbyError" role="alert" hidden></p>
+          <p class="lobby-offline-note" id="lobbyOfflineNote" hidden>在线对战需要通过 <code>npm start</code> 以 http(s) 打开页面；直接双击 HTML 时仍可使用同屏对战。</p>
+          <ul class="lobby-points" aria-label="在线对战特点">
+            <li>随机暗棋</li>
+            <li>实时同步</li>
+            <li>掉线 45 秒内可重连</li>
+            <li>双方同意再来一局</li>
+          </ul>
+        </section>
+
+        <section class="lobby-card local-card" aria-labelledby="localTitle">
+          <div class="lobby-card-top">
+            <span class="lobby-icon local"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg></span>
+            <div class="lobby-card-title">
+              <h3 id="localTitle">同屏对战</h3>
+              <span class="lobby-tag warm">面对面</span>
+            </div>
+          </div>
+          <p class="lobby-desc">和朋友共用一台设备，轮流翻开草丛、移动、吃子或对拼。每回合只能做一件事。</p>
+          <ul class="lobby-rules-mini">
+            <li>16 枚棋子每局随机藏入 4×4 草丛</li>
+            <li>大吃小 · 鼠克象 · 同级对拼同归于尽</li>
+            <li>吃光对手、对方认输或对方无棋可走即获胜</li>
+          </ul>
+          <button class="btn btn-jade btn-lg btn-block" id="startLocalBtn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+            <span>开始同屏对战</span>
+          </button>
+        </section>
+      </div>
+
+      <p class="lobby-foot">小提示：点击草丛翻开任意一格；刚翻开的棋子要等到所属方下回合才能行动。</p>
+    </main>
+
+    <!-- 等待对手 -->
+    <main class="waiting" id="waitingView" hidden>
+      <section class="waiting-card" aria-labelledby="waitingTitle">
+        <span class="eyebrow-pill"><svg class="icon" aria-hidden="true"><use href="#icon-globe"></use></svg>在线对战 · 等待好友</span>
+        <h2 id="waitingTitle">房间已备好，静候对弈人</h2>
+        <p class="waiting-lead">把房间码或邀请链接发给好友，对方加入后立即开局。</p>
+
+        <div class="room-code-box">
+          <span class="room-code-label">房间码</span>
+          <strong class="room-code-value" id="waitingCode">----</strong>
+          <button class="btn btn-ghost btn-sm" id="copyCodeBtn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg><span>复制房间码</span>
+          </button>
+        </div>
+
+        <div class="invite-row">
+          <input class="invite-input" id="inviteLinkInput" type="text" readonly aria-label="邀请链接">
+          <button class="btn btn-ghost btn-sm" id="copyLinkBtn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#icon-link"></use></svg><span>复制邀请链接</span>
+          </button>
+        </div>
+
+        <div class="waiting-status" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>等待蓝方加入…</span>
+        </div>
+        <button class="btn btn-ghost" id="cancelWaitingBtn" type="button">取消并返回大厅</button>
+      </section>
+    </main>
+
+    <!-- 对局界面 -->
+    <main class="layout" id="gameView" hidden>
+      <section class="stage" aria-label="棋盘与对局">
+        <div class="play-area">
+          <!-- 红方 -->
+          <article class="player-card player-red" id="card-red" data-player="red">
+            <div class="player-frame">
+              <div class="player-avatar" aria-hidden="true">
+                <span class="avatar-halo"></span>
+                <span class="player-seal">红</span>
+              </div>
+              <div class="player-info">
+                <div class="player-name-row">
+                  <span class="player-name">红方</span>
+                  <span class="player-role" id="role-red">先手</span>
+                </div>
+                <div class="pips" id="pips-red" aria-hidden="true"></div>
+              </div>
+              <div class="player-side">
+                <div class="player-remain"><strong id="count-red">8</strong><span>/8</span></div>
+                <div class="player-state" id="state-red">等待中</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 窄屏时显示的 VS 徽章 -->
+          <div class="versus" aria-hidden="true">
+            <div class="vs-badge">VS</div>
+            <span class="versus-mode" id="versusMode">同屏对战</span>
+            <span class="session-tally" id="sessionTally" title="本机累计战绩（仅统计分出胜负的对局）">
+              <i class="dot red"></i><b id="redWins">0</b><span>:</span><b id="blueWins">0</b><i class="dot blue"></i>
+            </span>
+            <span class="versus-room" id="versusRoom" hidden>房间 <b id="versusRoomCode">----</b></span>
+          </div>
+
+          <!-- 中央牌桌 -->
+          <section class="table-card" aria-label="棋盘区域">
+            <div class="table-head">
+              <span class="table-chip" id="tableModeLabel">同屏对战</span>
+              <div class="table-plaque"><span id="matchLabel">第 1 局</span><i>·</i><span id="turnStep">第 1 手</span></div>
+              <span class="table-chip room" id="tableRoomChip">红方先手</span>
+            </div>
+
+            <div class="turn-banner" id="turnBanner" data-side="red">
+              <span class="turn-seal" id="turnSeal" aria-hidden="true">红</span>
+              <div class="turn-copy" aria-live="polite">
+                <strong id="turnTitle">红方回合</strong>
+                <span id="turnHint">翻开任意一格草丛，或选择己方明棋移动 / 吃子</span>
+              </div>
+            </div>
+
+            <div class="board-frame" id="boardFrame">
+              <div class="coords coords-col" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+              <div class="coords coords-row" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+              <div class="board" id="board" role="grid" aria-label="4×4 草丛棋盘"></div>
+            </div>
+
+            <div class="controls" id="controls">
+              <div class="controls-legend" id="controlsLegend">
+                <span><i class="legend-mark flip" aria-hidden="true"></i>草丛可翻</span>
+                <span><i class="legend-mark move" aria-hidden="true"></i>相邻可移</span>
+                <span><i class="legend-mark clash" aria-hidden="true"></i>大吃小 · 同级对拼</span>
+              </div>
+              <div class="controls-actions">
+                <button class="btn btn-ghost btn-sm" id="cancelSelectBtn" type="button" hidden>取消选择</button>
+                <button class="btn btn-danger btn-sm" id="surrenderBtn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-flag"></use></svg>
+                  <span id="surrenderLabel">认输</span>
+                </button>
+                <button class="btn btn-primary btn-sm" id="againBtn" type="button" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="#icon-restart"></use></svg>
+                  <span id="againLabel">再来一局</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 蓝方 -->
+          <article class="player-card player-blue" id="card-blue" data-player="blue">
+            <div class="player-frame">
+              <div class="player-avatar" aria-hidden="true">
+                <span class="avatar-halo"></span>
+                <span class="player-seal">蓝</span>
+              </div>
+              <div class="player-info">
+                <div class="player-name-row">
+                  <span class="player-name">蓝方</span>
+                  <span class="player-role" id="role-blue">后手</span>
+                </div>
+                <div class="pips" id="pips-blue" aria-hidden="true"></div>
+              </div>
+              <div class="player-side">
+                <div class="player-remain"><strong id="count-blue">8</strong><span>/8</span></div>
+                <div class="player-state" id="state-blue">等待中</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <aside class="sidebar" aria-label="相克关系与对局战报">
+        <section class="panel ranks-panel">
+          <header class="panel-head">
+            <div>
+              <h2>斗兽相克</h2>
+              <p class="panel-sub">大吃小 · 同级对拼 · 鼠克象</p>
+            </div>
+            <span class="panel-chip">相克链</span>
+          </header>
+          <div class="rank-chain" id="rankChain" aria-label="象吃狮，狮吃虎，虎吃豹，豹吃狼，狼吃狗，狗吃猫，猫吃鼠；鼠吃象；同级对拼同归于尽"></div>
+          <div class="rank-exception">
+            <span class="exception-pair">
+              <span class="mini-beast"><svg class="mini-animal" viewBox="0 0 100 100" aria-hidden="true"><use href="#animal-rat"></use></svg>鼠</span>
+              <span class="exception-arrow"><i></i><em>克制</em><i></i></span>
+              <span class="mini-beast"><svg class="mini-animal" viewBox="0 0 100 100" aria-hidden="true"><use href="#animal-elephant"></use></svg>象</span>
+            </span>
+            <span class="exception-note">鼠可吃象，象不能吃鼠</span>
+          </div>
+          <div class="rank-clash-tip"><span class="clash-mark">⚔</span><span>同级相遇触发<b>对拼</b>：双方棋子同时消失</span></div>
+          <p class="panel-note">只能攻击上下左右相邻、已经翻开的敌子；草丛里的棋子不能直接攻击。</p>
+        </section>
+
+        <section class="panel log-panel">
+          <header class="panel-head">
+            <div>
+              <h2>对局战报</h2>
+              <p class="panel-sub">每一步都记录在案</p>
+            </div>
+            <span class="log-count" id="logCount">1 条</span>
+          </header>
+          <ol class="log-list" id="logList" aria-live="polite"></ol>
+          <div class="log-foot">
+            <svg class="icon" aria-hidden="true"><use href="#icon-leaf"></use></svg>
+            <span>翻开之前，谁也不知道草丛里藏着谁</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- 规则弹窗 -->
+  <dialog class="dialog" id="rulesDialog" aria-labelledby="rulesTitle">
+    <div class="dialog-card rules-card">
+      <button class="dialog-close" type="button" data-close-rules aria-label="关闭规则">
+        <svg class="icon" aria-hidden="true"><use href="#icon-close"></use></svg>
+      </button>
+      <header class="rules-head">
+        <span class="eyebrow">玩法规则</span>
+        <h2 id="rulesTitle">草丛之下，皆是未知</h2>
+        <p>经典斗兽棋的相克关系，遇上 4×4 翻翻暗棋。</p>
+      </header>
+
+      <div class="rules-body">
+        <section class="rule-block rule-setup">
+          <h3><span class="rule-no">01</span>开局布置</h3>
+          <p>红蓝双方各有 8 枚棋子：<b>象、狮、虎、豹、狼、狗、猫、鼠</b>。每局开始，16 枚棋子会被<b>随机</b>放入 4×4 棋盘的 16 个格子，并全部用草丛盖住。双方都不知道草丛下是哪一方的哪枚棋子。</p>
+        </section>
+
+        <section class="rule-block rule-chain">
+          <h3><span class="rule-no">02</span>相克与对拼</h3>
+          <div class="rules-chain" id="rulesChain" aria-hidden="true"></div>
+          <div class="rules-exception">
+            <span class="mini-beast"><svg class="mini-animal" viewBox="0 0 100 100" aria-hidden="true"><use href="#animal-rat"></use></svg>鼠</span>
+            <span class="exception-arrow"><i></i><em>克制</em><i></i></span>
+            <span class="mini-beast"><svg class="mini-animal" viewBox="0 0 100 100" aria-hidden="true"><use href="#animal-elephant"></use></svg>象</span>
+            <span class="rules-exception-note">鼠可以吃象，象不能吃鼠。</span>
+          </div>
+          <p class="rule-clash-line"><b>同级对拼：</b>两枚同级棋子<b>同时消失</b>，目标格留空。</p>
+        </section>
+
+        <section class="rule-block rule-actions-block">
+          <h3><span class="rule-no">03</span>回合行动 · 三选一</h3>
+          <div class="rule-actions">
+            <div class="rule-action">
+              <span class="rule-action-icon flip" aria-hidden="true">翻</span>
+              <div><b>翻开</b><p>点击任意一格草丛。可能翻出对方棋子，也可能翻出己方棋子；刚翻开的棋子，要等到所属方下回合才能行动。</p></div>
+            </div>
+            <div class="rule-action">
+              <span class="rule-action-icon move" aria-hidden="true">移</span>
+              <div><b>移动</b><p>选择一枚<b>已翻开</b>的己方棋子，移动到上下左右相邻的空格。</p></div>
+            </div>
+            <div class="rule-action">
+              <span class="rule-action-icon eat" aria-hidden="true">攻</span>
+              <div><b>吃子 / 对拼</b><p>攻击相邻敌子：比对方大则<b>吃掉</b>；同级则<b>对拼</b>，双方同时消失；比对方小则不能攻击（鼠可吃象）。</p></div>
+            </div>
+          </div>
+          <p class="rule-tip">每回合只能执行其中一种行动。草丛中未翻开的棋子不能移动、不能被吃，也不能被直接攻击。</p>
+        </section>
+
+        <section class="rule-block rule-outcomes-block">
+          <h3><span class="rule-no">04</span>胜负与和棋</h3>
+          <ul class="rule-outcomes">
+            <li><b>吃光对方：</b>对方棋子全灭且己方仍有棋子，立即获胜。</li>
+            <li><b>对方认输：</b>轮到自己行动时可选择认输，对方立即获胜。</li>
+            <li><b>无棋可走：</b>无草丛可翻，且所有明棋都无法移动或攻击，则判负。</li>
+            <li><b>双方同归于尽：</b>最后一枚棋子对拼同时消失，判<b>和棋</b>。</li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="dialog-foot">
+        <span class="foot-note">小提示：在线对战中，掉线后 45 秒内重连可回到原座位，超时则本局判对方获胜。</span>
+        <button class="btn btn-primary" type="button" data-close-rules>知道了，开始对弈</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- 确认弹窗（认输 / 重开 / 退出房间） -->
+  <dialog class="dialog confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+    <div class="dialog-card confirm-card">
+      <div class="confirm-seal" id="confirmSeal" aria-hidden="true">红</div>
+      <h2 id="confirmTitle">确定要认输吗？</h2>
+      <p id="confirmMessage"></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" id="confirmCancel" type="button">再想想</button>
+        <button class="btn btn-danger-solid" id="confirmOk" type="button">确认认输</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 结算弹窗 -->
+  <dialog class="dialog result-dialog" id="resultDialog" aria-labelledby="resultTitle">
+    <div class="dialog-card result-card" id="resultCard" data-winner="red">
+      <div class="result-confetti" id="resultConfetti" aria-hidden="true"></div>
+      <span class="eyebrow">对局结束</span>
+      <div class="result-seal" id="resultSeal" aria-hidden="true">红</div>
+      <h2 id="resultTitle">红方获胜！</h2>
+      <p class="result-reason" id="resultReason"></p>
+      <div class="result-stats">
+        <div class="result-stat"><span>获胜方</span><strong id="statWinner">红方</strong></div>
+        <div class="result-stat"><span>结束方式</span><strong id="statReason">全灭对手</strong></div>
+        <div class="result-stat"><span>总手数</span><strong id="statPlies">0 手</strong></div>
+      </div>
+      <p class="result-note" id="resultNote" hidden></p>
+      <div class="dialog-actions result-actions">
+        <button class="btn btn-ghost" id="inspectBtn" type="button">查看棋盘</button>
+        <button class="btn btn-primary" id="playAgainBtn" type="button">再来一局</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 连接 / 重连遮罩 -->
+  <div class="conn-overlay" id="connOverlay" hidden>
+    <div class="conn-card" role="status" aria-live="polite">
+      <span class="spinner big" aria-hidden="true"></span>
+      <h3 id="connTitle">正在恢复对局…</h3>
+      <p id="connSub">请稍候</p>
+      <button class="btn btn-ghost btn-sm" id="connCancelBtn" type="button" hidden>返回大厅</button>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-icon" id="toastIcon" aria-hidden="true">i</span>
+    <span class="toast-text" id="toastText"></span>
+  </div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
